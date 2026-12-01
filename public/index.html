@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RATUL ULTRA ENCODER PRO</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080a0e;color:#f5d77b;
+ font-family:Arial,sans-serif;padding:20px;
+}
+.app{
+ max-width:450px;margin:25px auto;
+ background:#11151c;border:1px solid #b38a35;
+ border-radius:18px;padding:22px;
+ box-shadow:0 0 30px #b38a3525;
+}
+.logo{text-align:center;font-size:27px;font-weight:bold}
+.sub{text-align:center;color:#aaa;font-size:11px;margin:10px}
+.status{text-align:center;color:#52df91;margin:20px}
+h3{font-size:14px}
+button,.upload{
+ width:100%;padding:14px;margin:7px 0;
+ border:1px solid #b38a35;border-radius:9px;
+ background:#1c2028;color:#f5d77b;
+ font-weight:bold;cursor:pointer;
+}
+button.primary{background:#b38a35;color:#080a0e}
+input[type=file]{
+ width:100%;padding:12px;background:#202630;
+ color:white;border-radius:8px;
+}
+#result{color:#52df91;word-break:break-word;font-size:13px}
+.footer{text-align:center;color:#777;font-size:11px;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="logo">RATUL ULTRA</div>
+ <div class="sub">ENCODER PRO • ADVANCED SECURITY SYSTEM</div>
+ <div class="status">● SYSTEM ONLINE</div>
+
+ <h3>SELECT HTML FILE</h3>
+ <input type="file" id="file" accept=".html,text/html">
+
+ <h3>ENCODING MODE</h3>
+ <button onclick="setMode('standard')">STANDARD ENCODE</button>
+ <button onclick="setMode('heavy')">HEAVY ENCODE</button>
+
+ <button class="primary" onclick="encode()">⚡ START ENCODING</button>
+
+ <div id="result">Waiting for file...</div>
+ <button onclick="downloadFile()">DOWNLOAD FILE</button>
+
+ <div class="footer">DEVELOPER RATUL • 2026</div>
+</div>
+
+<script>
+let mode="standard";
+let output="";
+
+function setMode(value){
+ mode=value;
+ document.getElementById("result").textContent=
+ "Selected: "+value.toUpperCase();
+}
+
+async function encode(){
+ const file=document.getElementById("file").files[0];
+ const result=document.getElementById("result");
+
+ if(!file){
+  result.textContent="Please select an HTML file.";
+  return;
+ }
+
+ if(!file.name.toLowerCase().endsWith(".html")){
+  result.textContent="Only HTML files are supported.";
+  return;
+ }
+
+ result.textContent="Processing...";
+
+ try{
+  const form=new FormData();
+  form.append("file",file);
+
+  const response=await fetch("/api/upload",{
+   method:"POST",body:form
+  });
+
+  const data=await response.json();
+
+  if(!response.ok)throw new Error(data.error);
+
+  output=await file.text();
+
+  result.textContent=
+   "File received. Encoding engine is not yet connected. Mode: "+
+   mode.toUpperCase();
+ }catch(error){
+  result.textContent="Error: "+error.message;
+ }
+}
+
+function downloadFile(){
+ if(!output){
+  alert("No encoded file available yet.");
+  return;
+ }
+ const blob=new Blob([output],{type:"text/html"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="RATUL_ENCODED.html";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
