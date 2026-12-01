@@ -72,7 +72,7 @@ app.post("/api/upload", upload.single("file"), (req, res) => {
 if (bot) {
   bot.start((ctx) => {
     ctx.reply(
-      "Welcome to RATUL ULTRA ENCODER PRO 🔐",
+      "Welcome to RATUL ULTRA ENCODER PRO ",
       {
         reply_markup: {
           inline_keyboard: [[
